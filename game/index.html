@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glowmoth — Lantern Garden</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #070a18;
+    color: #f2f0ff;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  canvas {
+    width: min(1280px, 100vw);
+    height: auto;
+    display: block;
+    background: #0d1126;
+    outline: none;
+  }
+  #status {
+    font-size: 13px;
+    color: #9aa3c7;
+  }
+  .hint {
+    font-size: 13px;
+    color: #9aa3c7;
+  }
+  kbd {
+    background: #1b2342;
+    border: 1px solid #2e3a66;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" tabindex="0" aria-label="Glowmoth, an arcade game"></canvas>
+<p id="status" aria-live="polite"></p>
+<p class="hint">Move: <kbd>WASD</kbd> / arrows / mouse &nbsp;·&nbsp; Dash: <kbd>Space</kbd> / click &nbsp;·&nbsp; Pause: <kbd>P</kbd> &nbsp;·&nbsp; Restart: <kbd>R</kbd></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
