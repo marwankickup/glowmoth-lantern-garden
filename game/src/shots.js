@@ -10,7 +10,8 @@ import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 
 const START_SECONDS = 5;
 const PLAY_SECONDS = 30;
-const WAVE_SECONDS = 58;
+/** Just past the wave-4 start (60 s), so the frame catches the WAVE 4 banner mid-announcement. */
+const WAVE_SECONDS = 61.2;
 const END_LIMIT_SECONDS = 600;
 
 /** Steer the moth: toward the nearest orb, away from any bat closer than 220px. */
@@ -69,6 +70,17 @@ function carelessPilot(state) {
   return { x: (target.x - moth.x) / length, y: (target.y - moth.y) / length, dash: false };
 }
 
+/**
+ * The end scene's pilot in two acts: it plays properly (orbs, fleeing, and
+ * dash-banishes — the only way to last) while the garden is young, then from
+ * wave 4 it stops fleeing and the faster, thicker bats catch it — so the game
+ * over shows a run that lasted.
+ */
+function doomedPilot(state) {
+  if (state.wave < 4) return autopilot(state, true);
+  return carelessPilot(state);
+}
+
 function playForward(world, seconds, pilot) {
   let events = 0;
   for (let index = 0; index < seconds / STEP; index += 1) {
@@ -96,7 +108,7 @@ export function stageShot(name, world) {
     playForward(world, WAVE_SECONDS, (state) => autopilot(state, true));
     return { screen: SCREEN_PLAY, best: world.state.score };
   }
-  playForward(world, END_LIMIT_SECONDS, (state) => carelessPilot(state));
+  playForward(world, END_LIMIT_SECONDS, (state) => doomedPilot(state));
   const over = world.state.lives === 0;
   return { screen: over ? SCREEN_OVER : SCREEN_PLAY, best: world.state.score };
 }

@@ -43,22 +43,27 @@ export const BAT = {
 };
 
 /** Seconds of play per wave, and the last wave: speeds and spawn rates stop growing there. */
-export const WAVE = { seconds: 20, max: 10 };
+export const WAVE = { seconds: 20, max: 10, banner: 2.0 };
 
 /** Pool sizes, allocated once at boot. */
 export const POOL = { orbs: 24, bats: 16, particles: 160, fireflies: 26, flowers: 9 };
 
 export const PALETTE = {
   backdrop: '#070a18',
-  gardenTop: '#0d1126',
-  gardenBottom: '#131a33',
-  ground: '#1b2342',
+  gardenTop: '#141b3a',
+  gardenBottom: '#1c2650',
+  ground: '#26325e',
+  ridgeFar: '#1a2350',
+  ridgeNear: '#141c40',
+  moon: '#f4ecd2',
+  grassBlade: '#2e4472',
   moth: '#ffd76a',
   mothWing: '#ffe9a8',
   orb: '#ffcf4d',
   orbCore: '#fff3c4',
-  bat: '#2a2140',
-  batWing: '#1c1530',
+  bat: '#57448a',
+  batWing: '#3d2c66',
+  batEdge: '#9d8cff',
   batEye: '#ff4d6d',
   flowerStem: '#2e7d5b',
   flowerPetal: '#ff8fb3',

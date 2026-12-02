@@ -20,6 +20,7 @@ export function createWorld(random) {
     orbs: [],
     bats: [],
     particles: [],
+    popups: [],
     flowers: [],
     fireflies: [],
     score: 0,
@@ -28,6 +29,7 @@ export function createWorld(random) {
     lives: LIVES,
     wave: 1,
     waveTimer: 0,
+    waveBanner: 0,
     time: 0,
     orbsCollected: 0,
     batsBanished: 0,
@@ -35,8 +37,24 @@ export function createWorld(random) {
   for (let i = 0; i < POOL.orbs; i += 1) state.orbs.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, phase: 0, age: 0 });
   for (let i = 0; i < POOL.bats; i += 1) state.bats.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, phase: 0, speed: 0 });
   for (let i = 0; i < POOL.particles; i += 1) state.particles.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, size: 2, color: '#ffffff' });
+  for (let i = 0; i < 24; i += 1) state.popups.push({ active: false, x: 0, y: 0, life: 0, maxLife: 1, text: '', color: '#ffffff' });
   let orbTimer = 0;
   let batTimer = 0;
+
+  /** A short floating label (a score, a warning) that rises and fades where it happened. */
+  function popup(x, y, text, color) {
+    for (const p of state.popups) {
+      if (p.active) continue;
+      p.active = true;
+      p.x = x;
+      p.y = y;
+      p.life = 0.9;
+      p.maxLife = 0.9;
+      p.text = text;
+      p.color = color;
+      return;
+    }
+  }
 
   function burst(x, y, color, count, speed) {
     let made = 0;
@@ -71,6 +89,7 @@ export function createWorld(random) {
     for (const orb of state.orbs) orb.active = false;
     for (const bat of state.bats) bat.active = false;
     for (const p of state.particles) p.active = false;
+    for (const p of state.popups) p.active = false;
     state.flowers = [];
     for (let i = 0; i < POOL.flowers; i += 1) {
       state.flowers.push({
@@ -96,6 +115,7 @@ export function createWorld(random) {
     state.lives = LIVES;
     state.wave = 1;
     state.waveTimer = 0;
+    state.waveBanner = 0;
     state.time = 0;
     state.orbsCollected = 0;
     state.batsBanished = 0;
@@ -164,9 +184,11 @@ export function createWorld(random) {
     orb.active = false;
     state.combo = state.comboTimer > 0 ? Math.min(state.combo + 1, ORB.maxCombo) : 1;
     state.comboTimer = ORB.comboWindow;
-    state.score += ORB.points * state.combo;
+    const gained = ORB.points * state.combo;
+    state.score += gained;
     state.orbsCollected += 1;
     burst(orb.x, orb.y, '#ffcf4d', 10, 130);
+    popup(orb.x, orb.y - 16, `+${gained}`, state.combo >= 3 ? '#ffd76a' : '#fff3c4');
     return EVENT_PICKUP;
   }
 
@@ -175,6 +197,7 @@ export function createWorld(random) {
     state.score += BAT.banishPoints;
     state.batsBanished += 1;
     burst(bat.x, bat.y, '#b8a7ff', 14, 180);
+    popup(bat.x, bat.y - 18, `+${BAT.banishPoints} BANISHED`, '#c9a7ff');
     return EVENT_BANISH;
   }
 
@@ -189,6 +212,7 @@ export function createWorld(random) {
     moth.x = Math.min(FIELD.width - MOTH.radius, Math.max(MOTH.radius, moth.x + Math.cos(away) * 52));
     moth.y = Math.min(FIELD.height - MOTH.radius, Math.max(MOTH.radius, moth.y + Math.sin(away) * 52));
     burst(moth.x, moth.y, '#ff4d6d', 16, 200);
+    popup(moth.x, moth.y - 26, state.lives > 0 ? 'LANTERN OUT!' : 'LAST LANTERN OUT!', '#ff4d6d');
     return state.lives <= 0 ? EVENT_HIT | EVENT_OVER : EVENT_HIT;
   }
 
@@ -208,9 +232,11 @@ export function createWorld(random) {
       if (state.waveTimer >= WAVE.seconds && state.wave < WAVE.max) {
         state.wave += 1;
         state.waveTimer = 0;
+        state.waveBanner = WAVE.banner;
         events |= EVENT_WAVE;
       }
     }
+    state.waveBanner = Math.max(0, state.waveBanner - dt);
 
     // The dash: a short burst along the current move direction (or the way the
     // moth already faces), with a cooldown and a flash of invulnerability.
@@ -319,6 +345,15 @@ export function createWorld(random) {
       p.y += p.vy * dt;
       p.vx *= 0.985;
       p.vy *= 0.985;
+    }
+    for (const p of state.popups) {
+      if (!p.active) continue;
+      p.life -= dt;
+      if (p.life <= 0) {
+        p.active = false;
+        continue;
+      }
+      p.y -= 36 * dt;
     }
     for (const fly of state.fireflies) {
       fly.phase += dt * fly.speed;
